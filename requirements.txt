@@ -1,0 +1,12 @@
+# V-JEPA 2 and PyTorch (pip resolves compatible torch/torchvision versions)
+torch>=2.2.2
+torchvision>=0.17.2
+transformers==4.57.1
+
+# Video processing: keep NumPy 1.x for older PyTorch builds
+numpy==1.26.4
+opencv-python==4.11.0.86
+
+# Classifier training, evaluation and persistence
+scikit-learn==1.6.1
+joblib==1.4.2

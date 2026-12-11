@@ -1,0 +1,75 @@
+# Python virtual environments
+.venv/
+venv/
+env/
+
+# Python compiled files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Training and testing datasets
+dataset/
+datasets/
+data/
+
+# Input videos
+videos/
+*.mp4
+*.avi
+*.mov
+*.mkv
+
+# Trained models and checkpoints
+models/
+checkpoints/
+*.joblib
+*.safetensors
+*.pth
+*.pt
+*.pkl
+*.onnx
+
+# Embedding and Hugging Face caches
+cache/
+.cache/
+*.npy
+*.npz
+
+# Evaluation reports and logs
+reports/
+logs/
+*.log
+
+# IntelliJ / PyCharm
+.idea/
+*.iml
+
+# VS Code
+.vscode/
+
+# Jupyter / Google Colab
+.ipynb_checkpoints/
+
+# Python testing and coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Python build artifacts
+build/
+dist/
+*.egg-info/
+
+# macOS
+.DS_Store
+.AppleDouble
+
+# Windows
+Thumbs.db
+Desktop.ini
