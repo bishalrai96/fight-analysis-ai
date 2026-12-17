@@ -1,12 +1,10 @@
-# V-JEPA 2 and PyTorch (pip resolves compatible torch/torchvision versions)
-torch>=2.2.2
-torchvision>=0.17.2
+# Modern Python 3.11+ recommended. Use requirements-colab.txt on Colab.
+# Install a matching torch/torchvision for your platform before training.
+torch>=2.5
+torchvision>=0.20
 transformers==4.57.1
-
-# Video processing: keep NumPy 1.x for older PyTorch builds
-numpy==1.26.4
-opencv-python==4.11.0.86
-
-# Classifier training, evaluation and persistence
+numpy>=1.26
+opencv-python>=4.11
 scikit-learn==1.6.1
 joblib==1.4.2
+ultralytics>=8.3,<9

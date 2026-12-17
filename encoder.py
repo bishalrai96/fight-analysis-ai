@@ -1,58 +1,52 @@
-import torch
-import cv2
+"""Frozen V-JEPA 2; loaded only when an uncached embedding is needed."""
+from functools import lru_cache
 import numpy as np
+from config import MODEL_ID, MODEL_REVISION
+from video_utils import load_video, prepare_frames
 
-from transformers import AutoModel, AutoVideoProcessor
 
-MODEL_ID = "facebook/vjepa2-vitl-fpc64-256"
+@lru_cache(maxsize=1)
+def get_encoder():
+    import torch
+    from transformers import AutoModel, AutoVideoProcessor
 
-device = "cuda" if torch.cuda.is_available() else "cpu"
-
-processor = AutoVideoProcessor.from_pretrained(MODEL_ID)
-
-model = AutoModel.from_pretrained(
-    MODEL_ID,
-    attn_implementation="sdpa"
-).to(device)
-
-model.eval()
-
-def load_video(path, num_frames=16):
-    capture = cv2.VideoCapture(str(path))
-    frames = []
-
-    while True:
-        success, frame = capture.read()
-
-        if not success:
-            break
-
-        frame = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
-        frames.append(frame)
-
-    capture.release()
-
-    if not frames:
-        raise ValueError("Unable to read video")
-
-    indices = np.linspace(
-        0, len(frames) - 1, num_frames
-    ).astype(int)
-
-    return np.stack([frames[i] for i in indices])
-
-def extract_embedding(video_path):
-    frames = load_video(video_path)
-
-    inputs = processor(
-        frames,
-        do_sample_frames=False,
-        return_tensors="pt"
+    if torch.cuda.is_available():
+        device = "cuda"
+    elif torch.backends.mps.is_available():
+        device = "mps"
+    else:
+        device = "cpu"
+    print(f"Using V-JEPA 2 on {device}", flush=True)
+    processor = AutoVideoProcessor.from_pretrained(MODEL_ID, revision=MODEL_REVISION)
+    model = AutoModel.from_pretrained(
+        MODEL_ID, revision=MODEL_REVISION, attn_implementation="sdpa",
+        torch_dtype=torch.float32,
     ).to(device)
+    model.eval()
+    model.requires_grad_(False)
+    return processor, model, device
 
+
+def extract_embedding_from_frames(frames):
+    import torch
+
+    processor, model, device = get_encoder()
+    frames = prepare_frames(frames)
+    # Explicit T,C,H,W array; no implicit frame sampling.
+    inputs = processor(
+        np.ascontiguousarray(frames.transpose(0, 3, 1, 2)),
+        do_sample_frames=False, return_tensors="pt",
+    ).to(device)
     with torch.inference_mode():
         features = model.get_vision_features(**inputs)
+        if not torch.is_tensor(features):
+            features = features.last_hidden_state
+        embedding = features.float().mean(dim=1)
+    result = embedding.squeeze(0).cpu().numpy()
+    if result.ndim != 1 or not np.isfinite(result).all():
+        raise ValueError(f"Unexpected embedding shape: {result.shape}")
+    return result
 
-    embedding = features.mean(dim=1)
 
-    return embedding.squeeze(0).cpu().numpy()
+def extract_embedding(path):
+    return extract_embedding_from_frames(load_video(path))

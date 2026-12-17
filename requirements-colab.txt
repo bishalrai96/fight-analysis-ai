@@ -1,0 +1,6 @@
+# Leave Colab's CUDA-enabled torch/torchvision and NumPy installed.
+transformers==4.57.1
+scikit-learn==1.6.1
+joblib==1.4.2
+ultralytics>=8.3,<9
+opencv-python
